@@ -18,6 +18,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Corrigido
 - Se a senha nova não pudesse ser guardada, a antiga era apagada sem aviso. Agora a antiga fica, e o editor continua aberto com um aviso
 - Se a chave gerada não pudesse ser gravada, ela era perdida. Agora continua na tela para tentar em outra pasta
+- "Reiniciar sessão" ignorava a opção de encaminhamento X11 mudada no editor com a aba aberta, e reconectava com a escolha antiga
 
 ### Verificado
 - Compila e roda no Ubuntu 26.04.1 com o Rust 1.100
@@ -54,4 +55,4 @@ Primeira versão, reescrita em Rust a partir das ideias do KiTTY 0.76. Foi compi
 - O campo de senha perdia o teclado ao clicar fora dele
 
 ### Removido em relação ao KiTTY 0.76
-- SSH-1, Rlogin, SUPDUP, ZModem, encaminhamento X11, GSSAPI, impressão, imagem de fundo, ADB, Cygwin, editor, chat e as ferramentas separadas
+- SSH-1, Rlogin, SUPDUP, ZModem, GSSAPI, impressão, imagem de fundo, ADB, Cygwin, editor, chat e as ferramentas separadas
