@@ -37,6 +37,7 @@ Architecture: $arq
 Maintainer: Israel <kitty-rust@localhost>
 Installed-Size: $(du -sk "$raiz/usr" | cut -f1)
 Depends: $ligadas, $abertas
+Recommends: gnome-keyring | kwalletmanager
 Section: net
 Priority: optional
 Description: Cliente SSH, Telnet, Raw e serial

@@ -12,7 +12,7 @@ O dono do projeto é o Israel. Responda, comente o código e escreva os textos e
 
 ```bash
 cargo check                    # verificação rápida
-cargo test                     # 16 testes
+cargo test                     # 17 testes; o do cofre só roda com --ignored
 cargo build --release          # binário em target/release/kitty
 KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 ./empacotar-deb.sh             # compila e gera kitty-rust_<versão>_amd64.deb
@@ -45,6 +45,8 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Os teclados brasileiros usam AltGr para `/`, `?` e outros. `encode_text` só trata Alt como Meta em letras, números, `.` e `_`.
 - No X11, `with_app_id` não tem efeito: o `WM_CLASS` é o nome do executável. Rodando de `target/release` ele é `kitty`; instalado, `kitty-rust`.
 - `xdotool key ctrl+F3` pode mandar um Alt a mais no Xvfb, e o atalho parece quebrado. Use os códigos das teclas: `xdotool key 37+69`.
+- A API síncrona do `secret-service` precisa da opção `rt-default`. Com `rt-tokio` compila, mas toda chamada falha com `Unsupported`.
+- Teste o cofre em um D-Bus isolado (`dbus-run-session`, com `HOME`, `XDG_DATA_HOME`, `XDG_RUNTIME_DIR` e `DISPLAY` próprios e `gnome-keyring-daemon --unlock --components=secrets`), para não mexer nas senhas reais.
 - Se a conexão cair dentro do htop ou do vim, `Emulator::notice` restaura a tela normal.
 
 ## Segurança: não afrouxe
@@ -57,12 +59,12 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 
 ## Tarefa: versão para Linux
 
-O programa já compilou e rodou no Ubuntu 24.04 (X11): SSH, Telnet, serial simulada, SFTP, túneis, proxy e ssh-agent funcionaram. No Ubuntu 26.04.1 foram conferidos SSH com chave, digitação, redimensionamento, lista de arquivos (SFTP) e reconexão; o resto do roteiro abaixo ainda não foi repetido nele.
+O programa já compilou e rodou no Ubuntu 24.04 (X11): SSH, Telnet, serial simulada, SFTP, túneis, proxy e ssh-agent funcionaram. No Ubuntu 26.04.1 foram conferidos SSH com chave e com senha, favorito com senha, digitação, redimensionamento, lista de arquivos (SFTP) e reconexão; o resto do roteiro abaixo ainda não foi repetido nele.
 
-Itens 1 e 4 feitos. O que falta, em ordem de importância:
+Itens 1, 2 e 4 feitos. O que falta, em ordem de importância:
 
 1. **Compilar e abrir** no Ubuntu 26: feito, sem mudar o código nem a lista de pacotes.
-2. **Guardar senhas** (`secret.rs`). Hoje `AVAILABLE` é `false` e o favorito é salvo sem senha. Use o Secret Service (GNOME Keyring, KWallet), por exemplo com o crate `keyring`. `seal` e `open` trabalham com texto: guarde a senha no cofre e devolva um identificador para o JSON. Troque a constante `AVAILABLE` por uma verificação real, porque o cofre pode não existir ou estar trancado, e apague a entrada do cofre quando a sessão for excluída ou a senha removida.
+2. **Guardar senhas** (`secret.rs`): feito, com o Secret Service (crate `secret-service`). Testado com o GNOME Keyring; falta o KWallet.
 3. **Janelas de arquivo** (`pick_file`, `pick_files`, `pick_folder` e `save_file` em `win.rs`). O crate `rfd` já é usado no Windows; no Linux ele funciona pelo portal do sistema. As opções padrão exigiram `libwayland-dev` para compilar.
 4. **Instalação:** feito, com `empacotar-deb.sh` e `assets/linux`. Não troque o nome `kitty-rust` por `kitty`: já existe um terminal famoso com esse comando, e o ícone na barra depende do nome do executável.
 5. **Fontes do terminal:** `terminal_fonts` em `theme.rs` só procura na pasta do Windows. No Linux aparece apenas a JetBrains Mono embutida.

@@ -7,12 +7,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Adicionado
 - Pacote `.deb` para o Ubuntu 26.04, com atalho no menu e ícone. O comando instalado é `kitty-rust`
 - `empacotar-deb.sh`, que compila e gera o pacote
+- Senhas guardadas no Linux, no cofre do sistema (GNOME Keyring, KWallet)
+
+### Corrigido
+- Se a senha nova não pudesse ser guardada, a antiga era apagada sem aviso. Agora a antiga fica, e o editor continua aberto com um aviso
 
 ### Verificado
-- Compila e roda no Ubuntu 26.04.1 com o Rust 1.100, sem mudança no código
+- Compila e roda no Ubuntu 26.04.1 com o Rust 1.100
 
 ### Planejado
-- Completar a versão para Linux: guardar senhas, janelas de arquivo e bandeja. Detalhes em `CLAUDE.md`.
+- Completar a versão para Linux: janelas de arquivo e bandeja. Detalhes em `CLAUDE.md`.
 
 ## [1.0.0] - 2026-12-23
 

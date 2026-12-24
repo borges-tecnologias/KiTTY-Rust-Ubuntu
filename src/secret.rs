@@ -79,7 +79,6 @@ mod imp {
         match rx.recv_timeout(Duration::from_secs(3)).ok()? {
             Ok(v) => Some(v),
             Err(e) => {
-                eprintln!("DIAG {e:?}");
                 // Trancado ou ainda não criado: o sistema pergunta, sem segurar a tela.
                 if matches!(e, Error::Locked | Error::NoResult) {
                     start(true);

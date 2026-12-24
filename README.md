@@ -38,7 +38,11 @@ Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês,
 
 Arquivos: `configuracoes.json`, `sessoes.json` e `servidores-conhecidos.json`.
 
-No Windows, as senhas são cifradas pelo próprio sistema (DPAPI) e só abrem na mesma conta, no mesmo computador. Uma cópia de `sessoes.json` levada para outra máquina mantém as sessões, mas pede as senhas de novo. Atenção: respostas do **roteiro de login** ficam sem cifra.
+No Windows, as senhas são cifradas pelo próprio sistema (DPAPI) e só abrem na mesma conta, no mesmo computador. Uma cópia de `sessoes.json` levada para outra máquina mantém as sessões, mas pede as senhas de novo.
+
+No Linux, elas ficam no cofre de senhas do sistema (GNOME Keyring, KWallet ou outro compatível com o Secret Service), e `sessoes.json` guarda só um identificador. Se o cofre estiver trancado, o sistema pede a senha dele. Excluir a sessão ou remover a senha também a apaga do cofre.
+
+Atenção: respostas do **roteiro de login** ficam sem cifra.
 
 ## Atalhos
 
@@ -108,7 +112,6 @@ Para só compilar, sem pacote: `cargo build --release`, e o programa fica em `ta
 
 O que ainda não funciona no Linux:
 
-- guardar senhas (o favorito é salvo sem a senha)
 - janelas de escolher e salvar arquivo; por isso também não funcionam os botões **Enviar** e **Procurar**, o roteiro local, o registro pelo menu e salvar a chave gerada
 - bandeja, transparência da janela e som da campainha
 - importar do registro do Windows; a importação da pasta portátil depende da janela de escolher pasta

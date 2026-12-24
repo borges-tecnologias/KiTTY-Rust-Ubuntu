@@ -43,7 +43,7 @@ O programa é um único executável. A interface roda na linha principal; cada a
 | `tab.rs` | Uma aba: sessão, emulador, estado da conexão, reconexão, arquivos |
 | `term.rs` | Emulador (`alacritty_terminal`), codificações, registro, roteiro de login |
 | `config.rs` | Estruturas salvas e leitura/gravação dos JSON |
-| `secret.rs` | Cifrar e abrir senhas (DPAPI no Windows) |
+| `secret.rs` | Guardar e abrir senhas (DPAPI no Windows, Secret Service no Linux) |
 | `import.rs` | Sessões do KiTTY e do PuTTY |
 | `i18n.rs` | Idioma |
 | `theme.rs` | Cores, fontes, estilo, paletas do terminal |
@@ -89,7 +89,9 @@ O programa é um único executável. A interface roda na linha principal; cada a
 
 - Identidade do servidor: gravada na primeira conexão. Se mudar, o diálogo avisa, e aceitar aparece em vermelho, sem botão em destaque.
 - Algoritmos fracos (SHA-1, CBC, 3DES, `ssh-rsa`) ficam desligados e só entram com `legacy_algorithms`, por sessão.
-- Senhas só vão para o disco cifradas. Sem cofre disponível, `secret::seal` devolve vazio e nada é gravado.
+- Senhas nunca vão para o JSON em texto puro. No Windows ele guarda a senha cifrada; no Linux, só `cofre:<id>`, e a senha fica no cofre do sistema. Sem cofre, ou com ele trancado, `secret::seal` devolve vazio, nada é gravado e o programa avisa.
+- No Linux, `App::sweep_passwords` apaga do cofre as senhas que nem o arquivo, nem as abas, nem o editor usam mais. Roda depois de salvar as sessões e ao sair. Uma sessão duplicada divide o mesmo identificador com a original, por isso a exclusão nunca é direta.
+- As chamadas ao cofre rodam em outra linha, com prazo de 3 segundos. O pedido de desbloqueio não segura a tela.
 - O servidor pode escrever na área de transferência (OSC 52), com aviso, mas nunca ler.
 - Nome de arquivo vindo do servidor passa por `sftp::safe_name` antes de ir para o disco.
 - Texto colado perde os caracteres de controle, para não escapar do modo de colagem protegida.
