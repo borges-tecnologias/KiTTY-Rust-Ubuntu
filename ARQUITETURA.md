@@ -51,6 +51,7 @@ O programa é um único executável. A interface roda na linha principal; cada a
 | `logo.rs`, `icons.rs` | Marca e ícones Phosphor |
 | `conn/mod.rs` | Mensagens, `Link`, automação, textos de erro |
 | `conn/ssh.rs` | SSH: chave do servidor, autenticação, túneis |
+| `conn/x11.rs` | Encaminhamento X11 (Linux): liga os programas gráficos do servidor à tela local |
 | `conn/plain.rs` | Telnet (negociação) e Raw |
 | `conn/serial.rs` | Porta serial |
 | `conn/proxy.rs` | Cliente SOCKS5/HTTP e servidor SOCKS5 dos túneis dinâmicos |
@@ -98,6 +99,7 @@ O programa é um único executável. A interface roda na linha principal; cada a
 - Senhas nunca vão para o JSON em texto puro. No Windows ele guarda a senha cifrada; no Linux, só `cofre:<id>`, e a senha fica no cofre do sistema. Sem cofre, ou com ele trancado, `secret::seal` devolve vazio, nada é gravado e o programa avisa.
 - No Linux, `App::sweep_passwords` apaga do cofre as senhas que nem o arquivo, nem as abas, nem o editor usam mais. Roda depois de salvar as sessões e ao sair. Uma sessão duplicada divide o mesmo identificador com a original, por isso a exclusão nunca é direta.
 - As chamadas ao cofre rodam em outra linha, com prazo de 3 segundos. O pedido de desbloqueio não segura a tela.
+- Encaminhamento X11 (`x11_forwarding`): desligado por padrão, por sessão. O servidor recebe um código falso, sorteado a cada conexão; `x11::relay` confere esse código e só então o troca pelo verdadeiro, lido do Xauthority. Canal X11 sem a opção ligada é recusado. O acesso à tela é completo, como no `ssh -X` do Ubuntu (o XWayland não oferece a extensão `SECURITY`, que permitiria restringir), por isso o aviso no editor.
 - O servidor pode escrever na área de transferência (OSC 52), com aviso, mas nunca ler.
 - Nome de arquivo vindo do servidor passa por `sftp::safe_name` antes de ir para o disco.
 - Texto colado perde os caracteres de controle, para não escapar do modo de colagem protegida.

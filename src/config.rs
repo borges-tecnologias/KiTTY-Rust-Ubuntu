@@ -96,6 +96,8 @@ pub struct Session {
     pub use_agent: bool,
     pub legacy_algorithms: bool,
     pub compression: bool,
+    /// Programas gráficos do servidor abrem nesta tela (só no Linux).
+    pub x11_forwarding: bool,
     pub remote_command: String,
     pub term: String,
     pub charset: Charset,
@@ -137,6 +139,7 @@ impl Default for Session {
             use_agent: true,
             legacy_algorithms: false,
             compression: false,
+            x11_forwarding: false,
             remote_command: String::new(),
             term: "xterm-256color".into(),
             charset: Charset::Utf8,

@@ -6,6 +6,7 @@ pub mod proxy;
 pub mod serial;
 pub mod sftp;
 pub mod ssh;
+mod x11;
 
 use crate::config::{Protocol, Session};
 use crate::i18n::{t, tf};
@@ -135,6 +136,11 @@ impl Link {
     }
     pub fn log(&self, text: impl Into<String>) {
         self.event(FromConn::Log(text.into()));
+    }
+    /// Aviso que também aparece no terminal, sem encerrar a conexão.
+    pub fn warn(&self, text: &str) {
+        self.emu.lock().unwrap().notice(text);
+        self.log(text);
     }
     pub fn feed(&self, data: &[u8]) {
         let (events, sends) = {

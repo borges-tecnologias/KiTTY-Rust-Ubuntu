@@ -10,6 +10,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Senhas guardadas no Linux, no cofre do sistema (GNOME Keyring, KWallet)
 - Janelas de escolher e salvar arquivo no Linux: enviar arquivos, procurar chave e registro, roteiro local, salvar a chave gerada, pasta de downloads e importação da pasta portátil
 - Bandeja, transparência da janela e som da campainha no Linux
+- Encaminhamento X11 nas sessões SSH no Linux, como o `ssh -X`: opção por sessão em Túneis, desligada por padrão. Se o servidor recusar ou não houver tela, o terminal avisa e a conexão continua
 
 ### Alterado
 - No Linux e no macOS, a chave privada gerada é gravada só para o dono (modo 600), como o `ssh` exige

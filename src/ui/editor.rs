@@ -406,6 +406,14 @@ fn tunnels(ui: &mut Ui, s: &mut Session) {
     if button(ui, icons::PLUS, t("Adicionar túnel", "Add tunnel")).clicked() {
         s.tunnels.push(Tunnel { kind: TunnelKind::Local, listen_port: 8080, target_host: "127.0.0.1".into(), target_port: 80, public: false });
     }
+    if cfg!(target_os = "linux") {
+        ui.add_space(8.0);
+        ui.label(strong(t("Janelas gráficas (X11)", "Graphical windows (X11)"), 15.0));
+        check(ui, &mut s.x11_forwarding, t("Abrir aqui os programas gráficos do servidor", "Open the server's graphical programs here"), t("Como no ssh -X. Vale na próxima conexão.", "Like ssh -X. Applies to the next connection."));
+        if s.x11_forwarding {
+            notice(ui, icons::WARNING, theme::c().accent_text, t("Use só em servidores confiáveis: quem controla o servidor pode ver a tela e o teclado de outros programas X11 abertos aqui.", "Only use with servers you trust: whoever controls the server can see the screen and keyboard of other X11 programs open here."));
+        }
+    }
 }
 
 fn terminal(ui: &mut Ui, s: &mut Session, w: f32) {

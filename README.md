@@ -13,6 +13,7 @@ Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês,
 - Conferência da identidade do servidor, com aviso quando ela muda
 - Painel de arquivos (SFTP) para enviar e baixar
 - Túneis locais, remotos e dinâmicos (SOCKS5); conexão por proxy SOCKS5 ou HTTP
+- Janelas gráficas do servidor na sua tela (encaminhamento X11, como o `ssh -X`), só no Linux. Ligue por sessão, em Túneis, e apenas em servidores confiáveis: quem controla o servidor pode ver a tela e o teclado de outros programas X11 abertos. O servidor precisa de `X11Forwarding yes` e do `xauth` instalado
 - Comandos ao conectar, roteiro de login, comandos rápidos, anti-ociosidade
 - Reconexão automática quando a conexão cai
 - Registro da sessão em arquivo, codificações UTF-8, Windows-1252 e CP850
@@ -122,7 +123,7 @@ Em Wayland, o programa roda pelo XWayland. O nome instalado é `kitty-rust` porq
 
 ## O que não foi trazido do KiTTY original
 
-SSH-1, Rlogin, SUPDUP, ZModem, encaminhamento X11, GSSAPI/Kerberos, impressão, imagem de fundo, integração com ADB e Cygwin, o editor de texto e o servidor de chat escondidos, e as ferramentas separadas (klink, kscp, kageant).
+SSH-1, Rlogin, SUPDUP, ZModem, encaminhamento X11 no Windows, GSSAPI/Kerberos, impressão, imagem de fundo, integração com ADB e Cygwin, o editor de texto e o servidor de chat escondidos, e as ferramentas separadas (klink, kscp, kageant).
 
 ## Mais documentação
 

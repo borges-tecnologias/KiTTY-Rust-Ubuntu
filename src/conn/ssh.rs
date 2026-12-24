@@ -1,6 +1,6 @@
 //! SSH 2: chave do servidor, autenticação, terminal, túneis e SFTP.
 
-use super::{automation, proxy, sftp, Fail, FromConn, HostAnswer, HostQuestion, Hosts, Link, Params, ToConn};
+use super::{automation, proxy, sftp, x11, Fail, FromConn, HostAnswer, HostQuestion, Hosts, Link, Params, ToConn};
 use crate::config::{Tunnel, TunnelKind};
 use crate::i18n::{t, tf};
 use crate::term::encode;
@@ -10,7 +10,7 @@ use russh::keys::{Algorithm, EcdsaCurve, HashAlg, PrivateKey, PrivateKeyWithHash
 use russh::{cipher, compression, kex, mac, ChannelMsg, MethodKind, MethodSet, Preferred};
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use tokio::io::copy_bidirectional;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, oneshot};
@@ -23,6 +23,8 @@ pub struct Client {
     hosts: Hosts,
     id: String,
     targets: Targets,
+    /// Só existe se a sessão pediu as janelas gráficas.
+    x11: Arc<OnceLock<x11::Cookie>>,
 }
 
 impl client::Handler for Client {
@@ -83,6 +85,26 @@ impl client::Handler for Client {
                     reply.reject(russh::ChannelOpenFailure::ConnectFailed).await;
                     link.log(format!("{host}:{port}: {}", super::io_message(&e)));
                 }
+            }
+        });
+        Ok(())
+    }
+
+    async fn server_channel_open_x11(
+        &mut self,
+        channel: russh::Channel<client::Msg>,
+        _from: &str,
+        _from_port: u32,
+        reply: client::ChannelOpenHandle,
+        _session: &mut client::Session,
+    ) -> Result<(), Self::Error> {
+        // Sem pedido nosso, `reply` é descartado e o canal, recusado.
+        let Some(fake) = self.x11.get().copied() else { return Ok(()) };
+        let link = self.link.clone();
+        tokio::spawn(async move {
+            reply.accept().await;
+            if let Err(e) = x11::relay(channel.into_stream(), &fake).await {
+                link.log(tf("Janela gráfica (X11): {}", "Graphical window (X11): {}", super::io_message(&e)));
             }
         });
         Ok(())
@@ -159,7 +181,8 @@ pub async fn run(p: Params, link: Link, mut rx: mpsc::UnboundedReceiver<ToConn>)
     config.keepalive_max = 3;
     config.nodelay = true;
     let targets: Targets = Default::default();
-    let handler = Client { link: link.clone(), hosts: p.hosts.clone(), id, targets: targets.clone() };
+    let x11_cookie: Arc<OnceLock<x11::Cookie>> = Default::default();
+    let handler = Client { link: link.clone(), hosts: p.hosts.clone(), id, targets: targets.clone(), x11: x11_cookie.clone() };
     link.log(t("Negociando criptografia…", "Negotiating encryption…"));
     let mut handle = client::connect_stream(Arc::new(config), tcp, handler).await.map_err(fail)?;
 
@@ -175,6 +198,19 @@ pub async fn run(p: Params, link: Link, mut rx: mpsc::UnboundedReceiver<ToConn>)
     let handle = Arc::new(handle);
     let mut channel = handle.channel_open_session().await.map_err(fail)?;
     channel.request_pty(false, &s.term, p.size.cols as u32, p.size.rows as u32, 0, 0, &[]).await.map_err(fail)?;
+    // O pedido vem antes do terminal, para o servidor já definir DISPLAY nele.
+    let mut x11_reply = false;
+    if s.x11_forwarding {
+        if let Some(screen) = x11::screen().await {
+            let fake: x11::Cookie = rand::random();
+            let _ = x11_cookie.set(fake);
+            let hex: String = fake.iter().map(|b| format!("{b:02x}")).collect();
+            channel.request_x11(true, false, x11::PROTOCOL, hex, screen).await.map_err(fail)?;
+            x11_reply = true;
+        } else {
+            link.warn(t("Janelas gráficas (X11): nenhuma tela disponível neste computador. A conexão segue sem elas.", "Graphical windows (X11): no display available on this computer. The connection continues without them."));
+        }
+    }
     if s.remote_command.trim().is_empty() {
         channel.request_shell(true).await.map_err(fail)?;
     } else {
@@ -196,6 +232,15 @@ pub async fn run(p: Params, link: Link, mut rx: mpsc::UnboundedReceiver<ToConn>)
                 Some(ChannelMsg::Data { data }) | Some(ChannelMsg::ExtendedData { data, .. }) => link.feed(&data),
                 Some(ChannelMsg::ExitStatus { exit_status }) => status = Some(exit_status),
                 Some(ChannelMsg::ExitSignal { .. }) => status = Some(255),
+                // As respostas vêm na ordem dos pedidos: a primeira é a do X11.
+                Some(ChannelMsg::Success) if x11_reply => {
+                    x11_reply = false;
+                    link.log(t("Janelas gráficas (X11) ligadas", "Graphical windows (X11) enabled"));
+                }
+                Some(ChannelMsg::Failure) if x11_reply => {
+                    x11_reply = false;
+                    link.warn(t("Janelas gráficas (X11): o servidor recusou. A conexão segue sem elas.", "Graphical windows (X11): the server refused. The connection continues without them."));
+                }
                 Some(ChannelMsg::Failure) => return Err(Fail::new(t("O servidor não permitiu abrir um terminal.", "The server did not allow a terminal."))),
                 Some(ChannelMsg::Close) => break,
                 Some(_) => {}

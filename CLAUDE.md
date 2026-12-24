@@ -12,7 +12,7 @@ O dono do projeto é o Israel. Responda, comente o código e escreva os textos e
 
 ```bash
 cargo check                    # verificação rápida
-cargo test                     # 18 testes; o do cofre só roda com --ignored
+cargo test                     # 19 testes; o do cofre só roda com --ignored
 cargo build --release          # binário em target/release/kitty
 KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 ./empacotar-deb.sh             # compila e gera kitty-rust_<versão>_amd64.deb
@@ -32,7 +32,7 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Reaproveite `ui/widgets.rs` (`primary`, `button`, `field`, `row`, `toggle`, `dialog`).
 - **Nunca bloqueie a linha da interface.** Rede e disco lento vão para o Tokio ou outra linha; volte por `FromConn` e `request_repaint`.
 - Segure o `Mutex` do `Emulator` pelo menor tempo possível, e nunca atravesse um `.await` com ele.
-- Código de um sistema só fica em `win.rs`, `secret.rs`, `import.rs` e `try_agent` (`conn/ssh.rs`), sempre com a versão dos outros sistemas no `cfg(not(windows))`. Não quebre o Windows ao mexer no Linux.
+- Código de um sistema só fica em `win.rs`, `secret.rs`, `import.rs`, `conn/x11.rs` e `try_agent` (`conn/ssh.rs`), sempre com a versão dos outros sistemas no `cfg(not(windows))`. Não quebre o Windows ao mexer no Linux.
 - Campo novo em `Session` ou `Settings` precisa de valor padrão, para abrir os arquivos já salvos.
 - Mudou algo que o usuário percebe? Atualize o `CHANGELOG.md`.
 
@@ -49,6 +49,8 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Teste o cofre em um D-Bus isolado (`dbus-run-session`, com `HOME`, `XDG_DATA_HOME`, `XDG_RUNTIME_DIR` e `DISPLAY` próprios e `gnome-keyring-daemon --unlock --components=secrets`), para não mexer nas senhas reais.
 - O GNOME não minimiza uma janela que já tem `_NET_WM_STATE_SKIP_TASKBAR`. Minimize primeiro e tire da barra depois.
 - Para testar bandeja, transparência e janelas de arquivo sem mexer na tela real, use `gnome-shell --headless --unsafe-mode --virtual-monitor 1280x800` em um `dbus-run-session` com `HOME` e `XDG_RUNTIME_DIR` próprios. Lá o `xdotool` pede autorização: envie teclas e cliques por `org.gnome.Shell.Eval`, com um dispositivo virtual do Clutter.
+- O pedido de X11 vai antes do pedido de terminal, e as respostas do servidor chegam na mesma ordem. Em `ssh::run`, a primeira `Failure` é a recusa do X11 e só avisa; a seguinte é do terminal e encerra.
+- Para testar o X11, use um `Xvfb -auth` com código próprio e um `sshd` local com `X11Forwarding yes` e `SetEnv XAUTHORITY=<pasta temporária>`; sem isso, o `xauth` do servidor grava no `~/.Xauthority` real.
 - Se a conexão cair dentro do htop ou do vim, `Emulator::notice` restaura a tela normal.
 
 ## Segurança: não afrouxe
@@ -57,11 +59,12 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Não escreva senhas em registros, mensagens ou testes.
 - Não aceite automaticamente a identidade do servidor, principalmente quando ela mudou.
 - Não ligue algoritmos antigos por padrão.
+- Nunca mande ao servidor o código verdadeiro do Xauthority, nem ligue o encaminhamento X11 por padrão.
 - Mantenha `safe_name`, `encode_paste` e a restrição a `http`/`https` nos links.
 
 ## Tarefa: versão para Linux
 
-O programa já compilou e rodou no Ubuntu 24.04 (X11): SSH, Telnet, serial simulada, SFTP, túneis, proxy e ssh-agent funcionaram. No Ubuntu 26.04.1 foram conferidos SSH com chave e com senha, favorito com senha, digitação, redimensionamento, lista e envio de arquivos (SFTP), roteiro local, registro, campainha, bandeja, transparência e reconexão; o resto do roteiro abaixo ainda não foi repetido nele.
+O programa já compilou e rodou no Ubuntu 24.04 (X11): SSH, Telnet, serial simulada, SFTP, túneis, proxy e ssh-agent funcionaram. No Ubuntu 26.04.1 foram conferidos SSH com chave e com senha, favorito com senha, digitação, redimensionamento, lista e envio de arquivos (SFTP), roteiro local, registro, campainha, bandeja, transparência, reconexão e encaminhamento X11 (`xclock`); o resto do roteiro abaixo ainda não foi repetido nele.
 
 Itens 1, 2, 3, 4 e 6 feitos. O que falta, em ordem de importância:
 
