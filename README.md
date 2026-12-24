@@ -3,7 +3,7 @@
 Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês, com temas escuro e claro. Reescrita independente inspirada no KiTTY 0.76, de Cyril Dupont, que nasceu do PuTTY, de Simon Tatham. Não é uma versão oficial de nenhum dos dois.
 
 - **Windows 10 e 11 (64 bits):** plataforma principal. Abra `kitty.exe`; não precisa instalar.
-- **Ubuntu 26.04 (64 bits):** instala por pacote `.deb`, mas ainda faltam alguns recursos. Veja [Linux](#linux).
+- **Ubuntu 26.04 (64 bits):** instala por pacote `.deb`. Veja o que muda em [Linux](#linux).
 
 ## O que ele faz
 
@@ -110,11 +110,13 @@ O pacote gerado no Ubuntu 26.04 não instala em versões anteriores, porque exig
 
 Para só compilar, sem pacote: `cargo build --release`, e o programa fica em `target/release/kitty`. A pasta `target` pode passar de 3 GB; com pouco espaço, aponte `CARGO_TARGET_DIR` para outro disco.
 
-O que ainda não funciona no Linux:
+O que muda no Linux:
 
-- janelas de escolher e salvar arquivo; por isso também não funcionam os botões **Enviar** e **Procurar**, o roteiro local, o registro pelo menu e salvar a chave gerada
-- bandeja, transparência da janela e som da campainha
-- importar do registro do Windows; a importação da pasta portátil depende da janela de escolher pasta
+- **Janelas de arquivo:** são as do próprio sistema (portal XDG, ou `zenity` se ele faltar).
+- **Bandeja:** no GNOME, depende da extensão AppIndicators, que já vem ligada no Ubuntu. Sem bandeja, o programa avisa e a janela continua visível.
+- **Campainha com som:** usa o som de alerta do sistema. Se ele estiver desligado nas configurações do Ubuntu, não toca.
+- **Importar do KiTTY e do PuTTY:** só pela pasta portátil, porque não há registro do Windows.
+- **Fonte do terminal:** só a JetBrains Mono, que vem no programa.
 
 Em Wayland, o programa roda pelo XWayland. O nome instalado é `kitty-rust` porque já existe um terminal famoso chamado `kitty` no Linux.
 

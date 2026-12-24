@@ -169,9 +169,9 @@ fn connection(s: &mut Settings, ui: &mut Ui) {
     });
     row(ui, t("Pasta de downloads", "Downloads folder"), &download_dir(s).display().to_string(), |ui| {
         if button(ui, "", t("Trocar…", "Change…")).clicked() {
-            if let Some(p) = win::pick_folder(t("Pasta de downloads", "Downloads folder")) {
-                s.download_dir = p.to_string_lossy().into_owned();
-            }
+            win::pick(win::Pick::Folder, t("Pasta de downloads", "Downloads folder"), |a, p| {
+                a.settings.download_dir = p[0].to_string_lossy().into_owned();
+            });
         }
     });
 }
@@ -282,9 +282,7 @@ pub fn import_buttons(app: &mut App, ui: &mut Ui) {
         merge(app, import::from_registry());
     }
     if button(ui, icons::FOLDER_OPEN, t("Importar pasta portátil…", "Import portable folder…")).clicked() {
-        if let Some(p) = win::pick_folder(t("Pasta do KiTTY portátil", "Portable KiTTY folder")) {
-            merge(app, import::from_dir(&p));
-        }
+        win::pick(win::Pick::Folder, t("Pasta do KiTTY portátil", "Portable KiTTY folder"), |a, p| merge(a, import::from_dir(&p[0])));
     }
 }
 

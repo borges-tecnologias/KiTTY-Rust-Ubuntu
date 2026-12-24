@@ -13,7 +13,6 @@ pub fn show(app: &mut App, ui: &mut Ui, id: u64) {
     let downloads = super::settings::download_dir(&app.settings);
     let Some(tab) = app.tab(id) else { return };
     let mut cmds: Vec<Cmd> = Vec::new();
-    let mut uploads = Vec::new();
     let mut close = false;
     ui.spacing_mut().item_spacing.y = 6.0;
     ui.horizontal(|ui| {
@@ -40,7 +39,11 @@ pub fn show(app: &mut App, ui: &mut Ui, id: u64) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
             if button(ui, icons::UPLOAD_SIMPLE, t("Enviar…", "Upload…")).clicked() {
-                uploads = win::pick_files(t("Arquivos para enviar", "Files to upload"));
+                win::pick(win::Pick::Files, t("Arquivos para enviar", "Files to upload"), move |a, p| {
+                    if let Some(tab) = a.tab(id) {
+                        tab.upload(p);
+                    }
+                });
             }
             let file = f.selected.as_ref().and_then(|n| f.entries.iter().find(|e| &e.name == n && !e.is_dir));
             ui.add_enabled_ui(file.is_some(), |ui| {
@@ -178,9 +181,6 @@ pub fn show(app: &mut App, ui: &mut Ui, id: u64) {
     f.entries = entries;
     for cmd in cmds {
         tab.sftp(cmd);
-    }
-    if !uploads.is_empty() {
-        tab.upload(uploads);
     }
     if close {
         app.toggle_files(id);

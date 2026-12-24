@@ -23,13 +23,17 @@ rand = "0.10"
 open = "5"
 winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
 
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+raw-window-handle = "0.6"
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56"
-raw-window-handle = "0.6"
-rfd = "0.18"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Dwm", "Win32_System_Memory", "Win32_System_LibraryLoader", "Win32_UI_Shell", "Win32_Graphics_Gdi", "Win32_System_Diagnostics_Debug"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3", features = ["blocking"] }
+x11rb = { version = "0.13", default-features = false }
 secret-service = { version = "6", default-features = false, features = ["rt-default", "crypto-rust"] }
 
 [build-dependencies]

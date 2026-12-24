@@ -8,15 +8,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Pacote `.deb` para o Ubuntu 26.04, com atalho no menu e ícone. O comando instalado é `kitty-rust`
 - `empacotar-deb.sh`, que compila e gera o pacote
 - Senhas guardadas no Linux, no cofre do sistema (GNOME Keyring, KWallet)
+- Janelas de escolher e salvar arquivo no Linux: enviar arquivos, procurar chave e registro, roteiro local, salvar a chave gerada, pasta de downloads e importação da pasta portátil
+- Bandeja, transparência da janela e som da campainha no Linux
+
+### Alterado
+- No Linux e no macOS, a chave privada gerada é gravada só para o dono (modo 600), como o `ssh` exige
 
 ### Corrigido
 - Se a senha nova não pudesse ser guardada, a antiga era apagada sem aviso. Agora a antiga fica, e o editor continua aberto com um aviso
+- Se a chave gerada não pudesse ser gravada, ela era perdida. Agora continua na tela para tentar em outra pasta
 
 ### Verificado
 - Compila e roda no Ubuntu 26.04.1 com o Rust 1.100
 
 ### Planejado
-- Completar a versão para Linux: janelas de arquivo e bandeja. Detalhes em `CLAUDE.md`.
+- Completar a versão para Linux: fontes do sistema no terminal e Wayland nativo. Detalhes em `CLAUDE.md`.
 
 ## [1.0.0] - 2026-12-23
 

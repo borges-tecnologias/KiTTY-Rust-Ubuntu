@@ -83,6 +83,12 @@ O programa é um único executável. A interface roda na linha principal; cada a
 
 **Bandeja própria.** Usa `Shell_NotifyIconW` diretamente. A biblioteca `tray-icon` descartava cliques quando o sistema não informava a posição do ícone, e a janela podia não voltar.
 
+**Bandeja no Linux.** Usa o protocolo StatusNotifierItem (crate `ksni`). A janela é minimizada e sai da barra, em vez de ser desmontada, e assim volta no mesmo lugar e tamanho. Se a bandeja sumir, a janela volta sozinha.
+
+**Janelas de arquivo.** `win::pick` recebe o que fazer com a escolha, em vez de devolver o caminho. No Linux a janela é de outro programa, e esperar por ela congelaria a tela; a espera fica em outra linha, e `App::logic` aplica a escolha no quadro seguinte. No Windows, a janela continua abrindo na linha da interface.
+
+**X11 no Linux.** Transparência, campainha e bandeja usam uma conexão X11 própria e curta (`x11rb`), que também vale no XWayland.
+
 **Reconexão.** Só acontece se a sessão chegou a conectar e terminou com erro (`Fail.error`). `exit`, cancelar a senha e recusar a identidade não reconectam.
 
 ## Segurança

@@ -81,7 +81,7 @@ impl App {
         theme::apply(&cc.egui_ctx, settings.theme);
         cc.egui_ctx.options_mut(|o| o.zoom_with_keyboard = false);
         if let Some(w) = cc.winit_window() {
-            win::attach(w);
+            win::attach(w, &cc.egui_ctx);
             win::set_opacity(settings.opacity);
         }
         let hosts = Hosts { map: Arc::new(Mutex::new(store.load_hosts())), store: store.clone() };
@@ -305,14 +305,13 @@ impl App {
     }
 
     pub fn send_script(&mut self, id: u64) {
-        let Some(path) = win::pick_file(t("Roteiro para executar no servidor", "Script to run on the server")) else { return };
-        match std::fs::metadata(&path).map(|m| m.len()) {
-            Ok(n) if n > 1 << 20 => self.toast(t("Arquivo grande demais para digitar. Use o painel de arquivos.", "File too large to type. Use the files panel."), true),
-            _ => match std::fs::read(&path) {
-                Ok(b) => self.send_lines(id, &String::from_utf8_lossy(&b)),
-                Err(e) => self.toast(e.to_string(), true),
+        win::pick(win::Pick::File, t("Roteiro para executar no servidor", "Script to run on the server"), move |a, p| match std::fs::metadata(&p[0]).map(|m| m.len()) {
+            Ok(n) if n > 1 << 20 => a.toast(t("Arquivo grande demais para digitar. Use o painel de arquivos.", "File too large to type. Use the files panel."), true),
+            _ => match std::fs::read(&p[0]) {
+                Ok(b) => a.send_lines(id, &String::from_utf8_lossy(&b)),
+                Err(e) => a.toast(e.to_string(), true),
             },
-        }
+        });
     }
 
     pub fn toggle_log(&mut self, id: u64) {
@@ -322,12 +321,14 @@ impl App {
         if emu.lock().unwrap().logging() {
             emu.lock().unwrap().stop_log();
             self.toast(t("Registro encerrado", "Logging stopped"), false);
-        } else if let Some(p) = win::save_file(t("Registrar a sessão em arquivo", "Log session to file"), &name) {
-            let r = emu.lock().unwrap().start_log(&p.to_string_lossy());
-            match r {
-                Ok(()) => self.toast(t("Registrando em arquivo", "Logging to file"), false),
-                Err(e) => self.toast(e.to_string(), true),
-            }
+        } else {
+            win::pick(win::Pick::Save(name), t("Registrar a sessão em arquivo", "Log session to file"), move |a, p| {
+                let r = emu.lock().unwrap().start_log(&p[0].to_string_lossy());
+                match r {
+                    Ok(()) => a.toast(t("Registrando em arquivo", "Logging to file"), false),
+                    Err(e) => a.toast(e.to_string(), true),
+                }
+            });
         }
     }
 
@@ -847,6 +848,9 @@ pub const MIN_SIZE: egui::Vec2 = vec2(760.0, 480.0);
 
 impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        for (then, paths) in win::picked() {
+            then(self, paths);
+        }
         let active = self.active_id();
         let mut req = Vec::new();
         for t in &mut self.tabs {

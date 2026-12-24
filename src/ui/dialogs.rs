@@ -317,13 +317,21 @@ fn keygen(ui: &mut Ui, k: &mut KeyGen, copy: &mut Option<String>) -> bool {
             }
             actions(ui, |ui| {
                 if primary(ui, t("Salvar chave privada…", "Save private key…")).clicked() {
-                    if let Some(p) = win::save_file(t("Salvar chave privada", "Save private key"), if k.rsa { "id_rsa" } else { "id_ed25519" }) {
-                        let pubp = std::path::PathBuf::from(format!("{}.pub", p.display()));
-                        match std::fs::write(&p, private.as_bytes()).and_then(|_| std::fs::write(pubp, public.as_bytes())) {
-                            Ok(()) => k.saved = Some(p.display().to_string()),
-                            Err(e) => *k.result.lock().unwrap() = Some(Err(e.to_string())),
+                    let (private, public) = (private.clone(), public.clone());
+                    let name = if k.rsa { "id_rsa" } else { "id_ed25519" };
+                    win::pick(win::Pick::Save(name.into()), t("Salvar chave privada", "Save private key"), move |a, p| {
+                        let mut pubp = p[0].clone().into_os_string();
+                        pubp.push(".pub");
+                        match win::write_private(&p[0], private.as_bytes()).and_then(|_| std::fs::write(pubp, public.as_bytes())) {
+                            Ok(()) => {
+                                a.toast(t("Chave salva", "Key saved"), false);
+                                if let Some(Dialog::KeyGen(k)) = &mut a.dialog {
+                                    k.saved = Some(p[0].display().to_string());
+                                }
+                            }
+                            Err(e) => a.toast(e.to_string(), true),
                         }
-                    }
+                    });
                 }
                 if button(ui, icons::COPY, t("Copiar pública", "Copy public")).clicked() {
                     *copy = Some(public.clone());

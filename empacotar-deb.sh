@@ -27,7 +27,7 @@ printf 'Source: kitty-rust\n\nPackage: kitty-rust\nArchitecture: any\n' > "$tmp/
 ligadas=$(cd "$tmp" && dpkg-shlibdeps -O raiz/usr/bin/kitty-rust | sed -n 's/^shlibs:Depends=//p')
 [ -n "$ligadas" ]
 # Estas são abertas só na execução, e o dpkg-shlibdeps não as enxerga.
-abertas="libegl1, libfontconfig1, libgl1, libgl1-mesa-dri, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libxrender1"
+abertas="libdbus-1-3, libegl1, libfontconfig1, libgl1, libgl1-mesa-dri, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libxrender1"
 
 mkdir "$raiz/DEBIAN"
 cat > "$raiz/DEBIAN/control" <<FIM
@@ -37,7 +37,7 @@ Architecture: $arq
 Maintainer: Israel <kitty-rust@localhost>
 Installed-Size: $(du -sk "$raiz/usr" | cut -f1)
 Depends: $ligadas, $abertas
-Recommends: gnome-keyring | kwalletmanager
+Recommends: gnome-keyring | kwalletmanager, xdg-desktop-portal
 Section: net
 Priority: optional
 Description: Cliente SSH, Telnet, Raw e serial

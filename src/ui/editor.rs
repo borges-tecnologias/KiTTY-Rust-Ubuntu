@@ -1,7 +1,7 @@
 //! Criar e editar uma sessão.
 
 use super::widgets::*;
-use crate::app::{Action, App};
+use crate::app::{Action, App, View};
 use crate::config::{Charset, Protocol, ProxyKind, ScriptStep, Session, Tunnel, TunnelKind};
 use crate::i18n::t;
 use crate::{icons, secret, theme, win};
@@ -283,6 +283,17 @@ fn saved_password(ui: &mut Ui, label: &str, value: &mut Option<String>, w: f32) 
     }
 }
 
+/// Preenche um campo com o arquivo escolhido, se o editor ainda for o mesmo.
+fn chosen(kind: win::Pick, title: &'static str, id: u64, set: fn(&mut Session, String)) {
+    win::pick(kind, title, move |a, p| {
+        if let View::Editor(e) = &mut a.view {
+            if e.session.id == id {
+                set(&mut e.session, p[0].to_string_lossy().into_owned());
+            }
+        }
+    });
+}
+
 fn auth(ui: &mut Ui, e: &mut Editor, w: f32) {
     heading(ui, t("Autenticação", "Authentication"));
     saved_password(ui, t("Senha (opcional)", "Password (optional)"), &mut e.password, (w - 10.0) / 2.0);
@@ -293,18 +304,16 @@ fn auth(ui: &mut Ui, e: &mut Editor, w: f32) {
     }
     let s = &mut e.session;
     ui.horizontal_top(|ui| {
-        field(ui, t("Chave privada (OpenSSH ou .ppk)", "Private key (OpenSSH or .ppk)"), w - 120.0, "C:\\Users\\…\\id_ed25519", &mut s.key_file);
+        field(ui, t("Chave privada (OpenSSH ou .ppk)", "Private key (OpenSSH or .ppk)"), w - 120.0, if cfg!(windows) { "C:\\Users\\…\\id_ed25519" } else { "/home/…/.ssh/id_ed25519" }, &mut s.key_file);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 5.0;
             ui.label(muted(" "));
             if button(ui, "", t("Procurar…", "Browse…")).clicked() {
-                if let Some(p) = win::pick_file(t("Escolher chave privada", "Choose private key")) {
-                    s.key_file = p.to_string_lossy().into_owned();
-                }
+                chosen(win::Pick::File, t("Escolher chave privada", "Choose private key"), s.id, |s, p| s.key_file = p);
             }
         });
     });
-    check(ui, &mut s.use_agent, t("Usar o Pageant ou o agente do Windows", "Use Pageant or the Windows agent"), t("Tenta as chaves já carregadas no agente.", "Tries keys already loaded in the agent."));
+    check(ui, &mut s.use_agent, if cfg!(windows) { t("Usar o Pageant ou o agente do Windows", "Use Pageant or the Windows agent") } else { t("Usar o agente SSH do sistema", "Use the system SSH agent") }, t("Tenta as chaves já carregadas no agente.", "Tries keys already loaded in the agent."));
     check(
         ui,
         &mut s.legacy_algorithms,
@@ -412,14 +421,12 @@ fn terminal(ui: &mut Ui, s: &mut Session, w: f32) {
     ui.label(muted(t("Se os acentos aparecem trocados, mude a codificação.", "If accents look wrong, change the encoding.")));
     field(ui, t("Tipo de terminal", "Terminal type"), 230.0, "xterm-256color", &mut s.term);
     ui.horizontal_top(|ui| {
-        field(ui, t("Registrar tudo em arquivo", "Log everything to file"), w - 120.0, "C:\\Logs\\{nome}-{data}.log", &mut s.log_file);
+        field(ui, t("Registrar tudo em arquivo", "Log everything to file"), w - 120.0, if cfg!(windows) { "C:\\Logs\\{nome}-{data}.log" } else { "/home/…/{nome}-{data}.log" }, &mut s.log_file);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 5.0;
             ui.label(muted(" "));
             if button(ui, "", t("Procurar…", "Browse…")).clicked() {
-                if let Some(p) = win::save_file(t("Arquivo de registro", "Log file"), "sessao.log") {
-                    s.log_file = p.to_string_lossy().into_owned();
-                }
+                chosen(win::Pick::Save("sessao.log".into()), t("Arquivo de registro", "Log file"), s.id, |s, p| s.log_file = p);
             }
         });
     });
