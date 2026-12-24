@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=KiTTY Rust
+GenericName=SSH, Telnet and serial client
+GenericName[pt_BR]=Cliente SSH, Telnet e serial
+Comment=Connect to servers over SSH, Telnet, Raw and serial
+Comment[pt_BR]=Conecta a servidores por SSH, Telnet, Raw e serial
+Exec=kitty-rust
+Icon=kitty-rust
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=ssh;telnet;serial;sftp;putty;terminal;
+StartupWMClass=kitty-rust

@@ -1,0 +1,10 @@
+pub mod dialogs;
+pub mod editor;
+pub mod files;
+pub mod home;
+pub mod keys;
+pub mod settings;
+pub mod sidebar;
+pub mod terminal;
+pub mod titlebar;
+pub mod widgets;
