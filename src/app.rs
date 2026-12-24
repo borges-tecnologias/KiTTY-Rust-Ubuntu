@@ -203,7 +203,11 @@ impl App {
     pub fn reconnect(&mut self, ctx: &egui::Context, id: u64) {
         let rt = self.rt.handle().clone();
         let (settings, hosts) = (self.settings.clone(), self.hosts.clone());
+        let sid = self.tab(id).map(|t| t.session.id);
+        // A aba tem uma cópia da sessão; esta opção pode ter mudado no editor.
+        let x11 = self.sessions.iter().find(|s| Some(s.id) == sid).map(|s| s.x11_forwarding);
         if let Some(t) = self.tab(id) {
+            t.session.x11_forwarding = x11.unwrap_or(t.session.x11_forwarding);
             t.connect(&rt, ctx, &settings, &hosts);
             t.view.want_focus = true;
         }

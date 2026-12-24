@@ -51,6 +51,8 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Para testar bandeja, transparência e janelas de arquivo sem mexer na tela real, use `gnome-shell --headless --unsafe-mode --virtual-monitor 1280x800` em um `dbus-run-session` com `HOME` e `XDG_RUNTIME_DIR` próprios. Lá o `xdotool` pede autorização: envie teclas e cliques por `org.gnome.Shell.Eval`, com um dispositivo virtual do Clutter.
 - O pedido de X11 vai antes do pedido de terminal, e as respostas do servidor chegam na mesma ordem. Em `ssh::run`, a primeira `Failure` é a recusa do X11 e só avisa; a seguinte é do terminal e encerra.
 - Para testar o X11, use um `Xvfb -auth` com código próprio e um `sshd` local com `X11Forwarding yes` e `SetEnv XAUTHORITY=<pasta temporária>`; sem isso, o `xauth` do servidor grava no `~/.Xauthority` real.
+- Servidor com `X11Forwarding yes` e `xauth` que mesmo assim recusa o X11: veja se o IPv6 está desligado nele. O registro do `sshd` mostra `Failed to allocate internet-domain X11 display socket`, e `AddressFamily inet` na configuração do `sshd` resolve (visto no Debian 12, OpenSSH 9.2).
+- Cada aba tem uma cópia da sessão. "Reiniciar sessão" só traz do editor a opção `x11_forwarding`; as outras mudanças valem ao abrir uma aba nova.
 - Se a conexão cair dentro do htop ou do vim, `Emulator::notice` restaura a tela normal.
 
 ## Segurança: não afrouxe
