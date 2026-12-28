@@ -3,7 +3,7 @@
 Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês, com temas escuro e claro. Reescrita independente inspirada no KiTTY 0.76, de Cyril Dupont, que nasceu do PuTTY, de Simon Tatham. Não é uma versão oficial de nenhum dos dois.
 
 - **Windows 10 e 11 (64 bits):** plataforma principal. Abra `kitty.exe`; não precisa instalar.
-- **Ubuntu 26.04 (64 bits):** instala por pacote `.deb`. Veja o que muda em [Linux](#linux).
+- **Ubuntu 26.04 (64 bits):** instala por pacote `.deb`, em [Releases](https://github.com/borges-tecnologias/KiTTY-Rust-Ubuntu/releases/latest). Veja o que muda em [Linux](#linux).
 
 ## O que ele faz
 
@@ -87,6 +87,12 @@ No Linux instalado pelo pacote, o comando é `kitty-rust`, com as mesmas opçõe
 | `-i ARQUIVO` | chave privada |
 | `-cmd TEXTO` | comando ao conectar (`\n` separa linhas) |
 | `-pw SENHA` | senha; fica visível para outros programas do computador, prefira o favorito |
+
+## Instalar no Ubuntu 26.04
+
+Baixe o `.deb` em [Releases](https://github.com/borges-tecnologias/KiTTY-Rust-Ubuntu/releases/latest) e, na pasta do arquivo:
+
+    sudo apt install ./kitty-rust_1.0.0_amd64.deb
 
 ## Compilar
 

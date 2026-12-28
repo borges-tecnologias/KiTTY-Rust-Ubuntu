@@ -4,6 +4,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Planejado
+- Completar a versão para Linux: fontes do sistema no terminal e Wayland nativo. Detalhes em `CLAUDE.md`.
+
+## [1.0.0 para Linux] - 2026-12-28
+
+Primeira versão publicada em Releases, com o pacote para o Ubuntu 26.04.
+
 ### Adicionado
 - Pacote `.deb` para o Ubuntu 26.04, com atalho no menu e ícone. O comando instalado é `kitty-rust`
 - `empacotar-deb.sh`, que compila e gera o pacote
@@ -14,6 +21,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Alterado
 - No Linux e no macOS, a chave privada gerada é gravada só para o dono (modo 600), como o `ssh` exige
+- `LICENSE` no formato padrão da licença MIT, com o autor deste programa e o crédito ao KiTTY
 
 ### Corrigido
 - Se a senha nova não pudesse ser guardada, a antiga era apagada sem aviso. Agora a antiga fica, e o editor continua aberto com um aviso
@@ -22,9 +30,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Verificado
 - Compila e roda no Ubuntu 26.04.1 com o Rust 1.100
-
-### Planejado
-- Completar a versão para Linux: fontes do sistema no terminal e Wayland nativo. Detalhes em `CLAUDE.md`.
 
 ## [1.0.0] - 2026-12-23
 
