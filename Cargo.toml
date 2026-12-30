@@ -1,6 +1,6 @@
 [package]
 name = "kitty"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "KiTTY - SSH, Telnet and serial client (Rust edition)"
 license = "MIT"

@@ -14,6 +14,7 @@ mod tab;
 mod term;
 mod theme;
 mod ui;
+mod update;
 mod win;
 
 fn main() -> eframe::Result {

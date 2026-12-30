@@ -36,7 +36,7 @@ Version: $versao
 Architecture: $arq
 Maintainer: Israel <kitty-rust@localhost>
 Installed-Size: $(du -sk "$raiz/usr" | cut -f1)
-Depends: $ligadas, $abertas
+Depends: $ligadas, $abertas, curl, pkexec
 Recommends: gnome-keyring | kwalletmanager, xdg-desktop-portal
 Section: net
 Priority: optional

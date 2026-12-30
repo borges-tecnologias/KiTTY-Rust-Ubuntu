@@ -12,7 +12,7 @@ O dono do projeto é o Israel. Responda, comente o código e escreva os textos e
 
 ```bash
 cargo check                    # verificação rápida
-cargo test                     # 19 testes; o do cofre só roda com --ignored
+cargo test                     # 21 testes; o do cofre só roda com --ignored
 cargo build --release          # binário em target/release/kitty
 KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 ./empacotar-deb.sh             # compila e gera kitty-rust_<versão>_amd64.deb
@@ -32,7 +32,7 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Reaproveite `ui/widgets.rs` (`primary`, `button`, `field`, `row`, `toggle`, `dialog`).
 - **Nunca bloqueie a linha da interface.** Rede e disco lento vão para o Tokio ou outra linha; volte por `FromConn` e `request_repaint`.
 - Segure o `Mutex` do `Emulator` pelo menor tempo possível, e nunca atravesse um `.await` com ele.
-- Código de um sistema só fica em `win.rs`, `secret.rs`, `import.rs`, `conn/x11.rs` e `try_agent` (`conn/ssh.rs`), sempre com a versão dos outros sistemas no `cfg(not(windows))`. Não quebre o Windows ao mexer no Linux.
+- Código de um sistema só fica em `win.rs`, `secret.rs`, `import.rs`, `update.rs`, `conn/x11.rs` e `try_agent` (`conn/ssh.rs`), sempre com a versão dos outros sistemas no `cfg(not(windows))`. Não quebre o Windows ao mexer no Linux.
 - Campo novo em `Session` ou `Settings` precisa de valor padrão, para abrir os arquivos já salvos.
 - Mudou algo que o usuário percebe? Atualize o `CHANGELOG.md`.
 
@@ -53,6 +53,7 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Para testar o X11, use um `Xvfb -auth` com código próprio e um `sshd` local com `X11Forwarding yes` e `SetEnv XAUTHORITY=<pasta temporária>`; sem isso, o `xauth` do servidor grava no `~/.Xauthority` real.
 - Servidor com `X11Forwarding yes` e `xauth` que mesmo assim recusa o X11: veja se o IPv6 está desligado nele. O registro do `sshd` mostra `Failed to allocate internet-domain X11 display socket`, e `AddressFamily inet` na configuração do `sshd` resolve (visto no Debian 12, OpenSSH 9.2).
 - Cada aba tem uma cópia da sessão. "Reiniciar sessão" só traz do editor a opção `x11_forwarding`; as outras mudanças valem ao abrir uma aba nova.
+- `update.rs` só oferece **Atualizar** ao programa instalado em `/usr/bin/kitty-rust`; rodando de `target`, mostra o link. Para testar, ponha um `curl` e um `pkexec` falsos no começo do `PATH`, em uma cópia do sistema (`overlay` com `chroot`).
 - Se a conexão cair dentro do htop ou do vim, `Emulator::notice` restaura a tela normal.
 
 ## Segurança: não afrouxe
@@ -62,6 +63,7 @@ KITTY_DATA=/tmp/teste cargo run --release   # não toca nos dados reais
 - Não aceite automaticamente a identidade do servidor, principalmente quando ela mudou.
 - Não ligue algoritmos antigos por padrão.
 - Nunca mande ao servidor o código verdadeiro do Xauthority, nem ligue o encaminhamento X11 por padrão.
+- Não instale atualização sem conferir o SHA-256 na cópia do administrador.
 - Mantenha `safe_name`, `encode_paste` e a restrição a `http`/`https` nos links.
 
 ## Tarefa: versão para Linux
@@ -79,6 +81,14 @@ Itens 1, 2, 3, 4 e 6 feitos. O que falta, em ordem de importância:
 7. **Wayland nativo:** hoje roda pelo XWayland. Bandeja, transparência e campainha de `win.rs` dependem do X11 e precisariam de outra solução. Ligar a opção `wayland` do `eframe` exige testar arrastar, redimensionar, sempre visível e área de transferência.
 
 Porta serial no Linux: o usuário precisa estar no grupo `dialout`.
+
+## Como lançar uma versão
+
+1. Suba `version` em `Cargo.toml` e `Cargo.lock` e feche a seção no `CHANGELOG.md`.
+2. Rode os testes e `./empacotar-deb.sh`.
+3. Envie o commit e publique uma Release com a tag `vX.Y.Z` e o `kitty-rust_X.Y.Z_amd64.deb`, sem mudar o nome. O GitHub junta o código-fonte sozinho.
+
+Sem a Release, ninguém é avisado. Rascunho e pré-lançamento não contam.
 
 ## Como testar
 

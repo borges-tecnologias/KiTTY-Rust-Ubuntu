@@ -49,6 +49,7 @@ O programa é um único executável. A interface roda na linha principal; cada a
 | `theme.rs` | Cores, fontes, estilo, paletas do terminal |
 | `win.rs` | Recursos do sistema: bandeja, transparência, som, janelas de arquivo |
 | `logo.rs`, `icons.rs` | Marca e ícones Phosphor |
+| `update.rs` | Atualização pela última Release do GitHub |
 | `conn/mod.rs` | Mensagens, `Link`, automação, textos de erro |
 | `conn/ssh.rs` | SSH: chave do servidor, autenticação, túneis |
 | `conn/x11.rs` | Encaminhamento X11 (Linux): liga os programas gráficos do servidor à tela local |
@@ -100,6 +101,7 @@ O programa é um único executável. A interface roda na linha principal; cada a
 - No Linux, `App::sweep_passwords` apaga do cofre as senhas que nem o arquivo, nem as abas, nem o editor usam mais. Roda depois de salvar as sessões e ao sair. Uma sessão duplicada divide o mesmo identificador com a original, por isso a exclusão nunca é direta.
 - As chamadas ao cofre rodam em outra linha, com prazo de 3 segundos. O pedido de desbloqueio não segura a tela.
 - Encaminhamento X11 (`x11_forwarding`): desligado por padrão, por sessão. O servidor recebe um código falso, sorteado a cada conexão; `x11::relay` confere esse código e só então o troca pelo verdadeiro, lido do Xauthority. Canal X11 sem a opção ligada é recusado. O acesso à tela é completo, como no `ssh -X` do Ubuntu (o XWayland não oferece a extensão `SECURITY`, que permitiria restringir), por isso o aviso no editor.
+- Atualização (`update.rs`): consulta e download só por HTTPS, com o `curl`. O instalador precisa ter o nome exato da versão, vir das Releases deste repositório e ter `digest` SHA-256. O `pkexec` roda um roteiro que copia o arquivo para uma pasta do administrador, confere essa cópia e só então chama o `apt-get`. O SHA-256 vem do mesmo GitHub: protege contra arquivo corrompido ou trocado no caminho, não contra a conta invadida.
 - O servidor pode escrever na área de transferência (OSC 52), com aviso, mas nunca ler.
 - Nome de arquivo vindo do servidor passa por `sftp::safe_name` antes de ir para o disco.
 - Texto colado perde os caracteres de controle, para não escapar do modo de colagem protegida.

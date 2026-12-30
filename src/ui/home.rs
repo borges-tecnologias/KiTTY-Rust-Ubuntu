@@ -26,8 +26,31 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     });
 }
 
+/// Faixa de versão nova.
+fn update_band(app: &mut App, ui: &mut Ui, w: f32) {
+    let s = app.update.status();
+    let Some(r) = s.latest.filter(|r| r.newer()) else { return };
+    let c = theme::c();
+    egui::Frame::new().fill(c.side).stroke(Stroke::new(1.0, c.line)).corner_radius(10.0).inner_margin(Margin::same(14)).show(ui, |ui| {
+        ui.set_width(w - 30.0);
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(w - 30.0 - 200.0);
+                ui.label(strong(t("Há uma versão nova do KiTTY", "There is a new version of KiTTY"), 15.0));
+                ui.add(egui::Label::new(muted(r.compare())).wrap());
+            });
+            super::settings::update_button(app, ui, false);
+        });
+        if let Some(e) = &s.error {
+            ui.add(egui::Label::new(egui::RichText::new(e).color(c.danger)).wrap());
+        }
+    });
+    ui.add_space(16.0);
+}
+
 fn content(app: &mut App, ui: &mut Ui, w: f32) {
     let c = theme::c();
+    update_band(app, ui, w);
     ui.horizontal(|ui| {
         let (r, _) = ui.allocate_exact_size(vec2(44.0, 44.0), Sense::hover());
         logo::paint(ui.painter(), r, c.accent, c.on_accent);

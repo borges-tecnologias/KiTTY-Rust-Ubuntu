@@ -13,6 +13,7 @@ Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês,
 - Conferência da identidade do servidor, com aviso quando ela muda
 - Painel de arquivos (SFTP) para enviar e baixar
 - Túneis locais, remotos e dinâmicos (SOCKS5); conexão por proxy SOCKS5 ou HTTP
+- Atualização pelo próprio programa no Ubuntu, em Configurações › Atualização
 - Janelas gráficas do servidor na sua tela (encaminhamento X11, como o `ssh -X`), só no Linux. Ligue por sessão, em Túneis, e apenas em servidores confiáveis: quem controla o servidor pode ver a tela e o teclado de outros programas X11 abertos. O servidor precisa de `X11Forwarding yes` e do `xauth` instalado
 - Comandos ao conectar, roteiro de login, comandos rápidos, anti-ociosidade
 - Reconexão automática quando a conexão cai
@@ -92,7 +93,9 @@ No Linux instalado pelo pacote, o comando é `kitty-rust`, com as mesmas opçõe
 
 Baixe o `.deb` em [Releases](https://github.com/borges-tecnologias/KiTTY-Rust-Ubuntu/releases/latest) e, na pasta do arquivo:
 
-    sudo apt install ./kitty-rust_1.0.0_amd64.deb
+    sudo apt install ./kitty-rust_*_amd64.deb
+
+Da versão 1.1.0 em diante, o KiTTY consulta o GitHub ao abrir e avisa na página inicial quando há versão nova. **Atualizar** baixa, confere e instala; o sistema pede a senha de administrador. Quem tem a 1.0.0 precisa instalar a 1.1.0 à mão uma vez.
 
 ## Compilar
 
@@ -109,7 +112,7 @@ Para compilar e gerar o pacote:
 
 Para instalar, ou reinstalar depois de compilar de novo:
 
-    sudo apt install --reinstall ./kitty-rust_1.0.0_amd64.deb
+    sudo apt install --reinstall ./kitty-rust_1.1.0_amd64.deb
 
 O programa aparece no menu como **KiTTY Rust** e no terminal como `kitty-rust`. Para remover: `sudo apt remove kitty-rust`; suas sessões continuam em `~/.config/KiTTY-Rust`.
 

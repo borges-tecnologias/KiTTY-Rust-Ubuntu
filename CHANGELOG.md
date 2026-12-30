@@ -7,6 +7,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Planejado
 - Completar a versão para Linux: fontes do sistema no terminal e Wayland nativo. Detalhes em `CLAUDE.md`.
 
+## [1.1.0] - 2026-12-29
+
+### Adicionado
+- Atualização pelo próprio programa, no Ubuntu: **Atualizar** baixa o `.deb` da última Release, confere o SHA-256 informado pelo GitHub, instala com a senha de administrador e reabre o programa. Com conexões abertas, ele não reabre sozinho: mostra **Reabrir agora**
+- Página Atualização em Configurações, com **Verificar atualizações**, que mostra a versão instalada e a do GitHub
+- Verificação ao abrir, com uma faixa na página inicial quando há versão nova
+
+### Alterado
+- O pacote passa a depender de `curl` e `pkexec`
+
 ## [1.0.0 para Linux] - 2026-12-28
 
 Primeira versão publicada em Releases, com o pacote para o Ubuntu 26.04.

@@ -5,6 +5,7 @@ use crate::conn::{Hosts, ToConn};
 use crate::i18n::{self, t, tf};
 use crate::tab::{Request, State, Tab};
 use crate::ui::{self, editor::Editor, settings::SettingsPage};
+use crate::update::{self, Step, Updater};
 use crate::{icons, secret, theme, win};
 use egui::{vec2, Color32, Key, KeyboardShortcut, Margin, Modifiers, Stroke, ViewportCommand};
 use std::collections::HashSet;
@@ -39,6 +40,8 @@ pub enum Action {
     Favorite(u64),
     Reconnect(u64),
     CloseOthers(u64),
+    /// Fecha e abre a versão recém-instalada.
+    Reopen,
 }
 
 pub struct App {
@@ -62,6 +65,9 @@ pub struct App {
     pub fullscreen: bool,
     menu_at: Option<egui::Pos2>,
     pub actions: Vec<Action>,
+    pub update: Updater,
+    /// Já decidiu se reabre sozinho depois de instalar.
+    update_seen: bool,
     rt: tokio::runtime::Runtime,
     clipboard: Option<arboard::Clipboard>,
     saved_settings: Settings,
@@ -110,6 +116,8 @@ impl App {
             fullscreen: false,
             menu_at: None,
             actions: Vec::new(),
+            update: Updater::new(&cc.egui_ctx),
+            update_seen: false,
             rt: tokio::runtime::Builder::new_multi_thread().worker_threads(3).enable_all().build().expect("tokio"),
             clipboard: arboard::Clipboard::new().ok(),
             saved_settings: settings.clone(),
@@ -118,6 +126,7 @@ impl App {
             applied: (settings.ui_scale, settings.term_font.clone()),
             settings,
         };
+        app.update.check();
         cc.egui_ctx.set_zoom_factor(app.settings.ui_scale);
         for name in launch.load {
             match app.sessions.iter().find(|s| s.name.eq_ignore_ascii_case(&name)) {
@@ -510,6 +519,14 @@ impl App {
                     self.tabs.retain(|t| t.id == id || t.online());
                     self.goto_tab(id);
                 }
+                Action::Reopen => {
+                    if update::reopen() {
+                        self.closing = true;
+                        ctx.send_viewport_cmd(ViewportCommand::Close);
+                    } else {
+                        self.toast(t("Feche e abra o KiTTY para usar a versão nova", "Close and open KiTTY to use the new version"), true);
+                    }
+                }
             }
         }
     }
@@ -894,6 +911,16 @@ impl eframe::App for App {
         if ctx.input(|i| i.viewport().close_requested()) && !self.closing && self.settings.confirm_close && self.tabs.iter().any(|t| t.online()) {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.dialog = Some(Dialog::CloseApp);
+        }
+        if !self.update_seen && self.update.status().step == Step::Installed {
+            self.update_seen = true;
+            // Reabrir derruba conexões e perde o que está sendo editado: aí a pessoa escolhe.
+            let idle = self.dialog.is_none() && !matches!(self.view, View::Editor(_)) && self.tabs.iter().all(|t| matches!(t.state, State::Ended(_)));
+            if idle {
+                self.actions.push(Action::Reopen);
+            } else {
+                self.toast(t("Versão nova instalada. Reabra o KiTTY quando puder", "New version installed. Reopen KiTTY when you can"), false);
+            }
         }
         self.run_actions(ctx);
     }
